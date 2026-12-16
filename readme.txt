@@ -4,7 +4,7 @@ Tags: security, hardening, xml-rpc, security headers, user enumeration
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,11 +18,11 @@ WP Hardening packages the hardening snippets most sites end up adding by hand in
 
 * **Disable XML-RPC** (on): disables all XML-RPC methods including pingbacks, removes the X-Pingback header and the RSD link.
 * **Hide WordPress version** (on): removes the generator tag from the page head and feeds, and hides the version in core script/style URLs while keeping cache busting.
-* **Block user enumeration** (on): `?author=N` returns 404 for visitors, the users sitemap is removed and oEmbed responses no longer include author details.
+* **Block user enumeration** (on): for visitors, `?author=N` and `/author/username/` archives return 404, author links point to the home page, comment-author-username classes and the users sitemap are removed, and oEmbed responses no longer include author details.
 * **Restrict REST users endpoint** (on): `/wp/v2/users` is only available to logged-in users who can list users.
 * **Disable file editor** (on): defines `DISALLOW_FILE_EDIT` when not already defined, removes the editor menus and blocks the editor screens.
 * **Generic login errors** (on): the same message for unknown usernames, unknown emails and wrong passwords.
-* **Security headers** (on): X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy, each configurable.
+* **Security headers** (on, front-end pages): X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy, each configurable.
 * **HSTS** (off): optional Strict-Transport-Security over HTTPS, with max-age, includeSubDomains and preload options.
 * **Disable application passwords** (off).
 * **Hide admin bar for non-editors** (off).
@@ -75,11 +75,20 @@ The `wphardening_settings` option, on every site of a multisite network.
 
 == Changelog ==
 
+= 1.0.1 - 2026-12-16 =
+
+* Block user enumeration now also returns 404 for /author/username/ archives and ?author_name=x for visitors, points author links at the home page and removes comment-author-username classes.
+* Added SECURITY.md with how to report a vulnerability.
+
 = 1.0.0 - 2026-12-16 =
 
 * Initial release: XML-RPC disabling, version hiding, user enumeration blocking, REST users restriction, file editor disabling, generic login errors, security headers with optional HSTS, optional application password and admin bar controls, status screen, must-use plugin support.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+
+Author archives now return 404 for visitors while "Block user enumeration" is on. Turn the measure off if you need public author archives.
 
 = 1.0.0 =
 

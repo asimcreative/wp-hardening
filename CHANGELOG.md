@@ -3,6 +3,21 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-16
+
+### Fixed
+
+- "Block user enumeration" left `/author/username/` archives and `?author_name=x` working for visitors, so a 200 response still confirmed a username. Both now return 404 for visitors who are not logged in, like `?author=N`.
+
+### Changed
+
+- With "Block user enumeration" on, author links point to the home page for visitors (bylines no longer print `/author/username/`), and `comment-author-username` classes are removed from comments.
+- README and readme.txt describe exactly what each measure covers; security headers are documented as front-end only.
+
+### Security
+
+- Added SECURITY.md: report vulnerabilities privately to info@asimsaleem.dev or through a GitHub security advisory.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
@@ -20,4 +35,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Filters: `wphardening_settings`, `wphardening_headers`, `wphardening_rest_users_capability`, `wphardening_admin_bar_capability`, `wphardening_asset_version`.
 - PHPUnit tests for the header builder, settings sanitizer, asset version filter, REST route filter and uninstall cleanup.
 
+[1.0.1]: https://github.com/asimcreative/wp-hardening/releases/tag/v1.0.1
 [1.0.0]: https://github.com/asimcreative/wp-hardening/releases/tag/v1.0.0
