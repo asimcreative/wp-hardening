@@ -1,0 +1,86 @@
+=== WP Hardening ===
+Contributors: asimcreative
+Tags: security, hardening, xml-rpc, security headers, user enumeration
+Requires at least: 6.4
+Tested up to: 6.9
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Lightweight, toggleable security hardening with safe defaults and a status screen. Works as a regular plugin or a must-use plugin.
+
+== Description ==
+
+WP Hardening packages the hardening snippets most sites end up adding by hand into one settings screen. Each measure is independent, has a safe default and shows up on a status screen.
+
+= Measures =
+
+* **Disable XML-RPC** (on): disables all XML-RPC methods including pingbacks, removes the X-Pingback header and the RSD link.
+* **Hide WordPress version** (on): removes the generator tag from the page head and feeds, and hides the version in core script/style URLs while keeping cache busting.
+* **Block user enumeration** (on): `?author=N` returns 404 for visitors, the users sitemap is removed and oEmbed responses no longer include author details.
+* **Restrict REST users endpoint** (on): `/wp/v2/users` is only available to logged-in users who can list users.
+* **Disable file editor** (on): defines `DISALLOW_FILE_EDIT` when not already defined, removes the editor menus and blocks the editor screens.
+* **Generic login errors** (on): the same message for unknown usernames, unknown emails and wrong passwords.
+* **Security headers** (on): X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy, each configurable.
+* **HSTS** (off): optional Strict-Transport-Security over HTTPS, with max-age, includeSubDomains and preload options.
+* **Disable application passwords** (off).
+* **Hide admin bar for non-editors** (off).
+
+= Status screen =
+
+Settings > Hardening > Status lists every measure as Active, Partial or Inactive, shows the exact headers that will be sent and explains anything only partly in effect.
+
+= What this plugin is not =
+
+It is not a firewall, malware scanner or login rate limiter. It reduces attack surface; keeping WordPress, themes and plugins updated still matters most.
+
+= Privacy =
+
+No external requests, no tracking, no telemetry.
+
+Source code, issues and full documentation: https://github.com/asimcreative/wp-hardening
+
+== Installation ==
+
+1. Upload the plugin zip via Plugins > Add New > Upload Plugin, or copy the `wp-hardening` folder to `wp-content/plugins/`.
+2. Activate "WP Hardening". The default measures apply immediately.
+3. Review Settings > Hardening and the Status tab.
+
+To run it as a must-use plugin, copy the folder to `wp-content/mu-plugins/wp-hardening/` and create `wp-content/mu-plugins/wp-hardening-loader.php` containing:
+
+`<?php require WPMU_PLUGIN_DIR . '/wp-hardening/wp-hardening.php';`
+
+== Frequently Asked Questions ==
+
+= Will disabling XML-RPC break anything? =
+
+Jetpack and some older mobile or desktop publishing apps rely on XML-RPC. The block editor, REST API and WooCommerce do not. The status screen warns you when Jetpack is active.
+
+= Is HSTS safe to enable? =
+
+Only when HTTPS works on the whole site and will stay that way. Browsers remember the header for the whole max-age and will refuse plain HTTP in the meantime. Start with a short max-age such as 300 seconds.
+
+= wp-config.php sets DISALLOW_FILE_EDIT to false. =
+
+A constant cannot be redefined, so the plugin removes the editor menus and blocks the editor screens instead, and the status screen shows the measure as Partial. Remove that line from wp-config.php for full protection.
+
+= Editors cannot change post authors in the block editor. =
+
+The REST users restriction requires the list_users capability by default. Use the `wphardening_rest_users_capability` filter to lower it, for example to `edit_others_posts`.
+
+= What is removed on uninstall? =
+
+The `wphardening_settings` option, on every site of a multisite network.
+
+== Changelog ==
+
+= 1.0.0 - 2026-12-16 =
+
+* Initial release: XML-RPC disabling, version hiding, user enumeration blocking, REST users restriction, file editor disabling, generic login errors, security headers with optional HSTS, optional application password and admin bar controls, status screen, must-use plugin support.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+
+Initial release.
