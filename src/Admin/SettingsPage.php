@@ -123,7 +123,7 @@ final class SettingsPage {
 					'block_user_enumeration' => array(
 						'type'        => 'checkbox',
 						'label'       => __( 'Block user enumeration', 'wp-hardening' ),
-						'description' => __( 'Returns 404 for ?author=N requests from visitors who are not logged in, removes the users sitemap and strips author details from oEmbed responses.', 'wp-hardening' ),
+						'description' => __( 'For visitors who are not logged in: returns 404 for ?author=N requests and /author/username/ archives, points author links at the home page, removes comment-author-username classes and the users sitemap, and strips author details from oEmbed responses.', 'wp-hardening' ),
 					),
 					'restrict_rest_users'    => array(
 						'type'        => 'checkbox',
@@ -376,7 +376,7 @@ final class SettingsPage {
 		$rows[] = array(
 			__( 'User enumeration blocked', 'wp-hardening' ),
 			(bool) $s['block_user_enumeration'],
-			$s['block_user_enumeration'] ? __( '?author=N returns 404 for visitors; users sitemap and oEmbed author removed.', 'wp-hardening' ) : '',
+			$s['block_user_enumeration'] ? __( '?author=N and /author/username/ return 404 for visitors; author links, comment author classes, users sitemap and oEmbed author removed.', 'wp-hardening' ) : '',
 		);
 
 		$rows[] = array(

@@ -174,25 +174,31 @@ final class Hardening {
 	 */
 
 	/**
-	 * Block common ways of discovering usernames.
+	 * Block common ways of discovering usernames. The REST users routes are
+	 * a separate measure (restrict_rest_users).
 	 *
 	 * @return void
 	 */
 	private function block_user_enumeration() {
 		// Before redirect_canonical (priority 10) turns ?author=1 into /author/username/.
 		add_action( 'template_redirect', array( $this, 'block_author_query' ), 1 );
+		add_filter( 'author_link', array( $this, 'filter_author_link' ), 99 );
+		add_filter( 'comment_class', array( $this, 'filter_comment_class' ), 99 );
 		add_filter( 'wp_sitemaps_add_provider', array( $this, 'remove_users_sitemap' ), 10, 2 );
 		add_filter( 'oembed_response_data', array( $this, 'strip_oembed_author' ) );
 	}
 
 	/**
-	 * Return a 404 for ?author=N requests from visitors who are not logged in.
+	 * Return a 404 to visitors who are not logged in for ?author=N and
+	 * ?author_name=x requests (before WordPress redirects them to
+	 * /author/username/) and for /author/username/ archives themselves.
 	 *
 	 * @return void
 	 */
 	public function block_author_query() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check, no state change.
-		if ( is_user_logged_in() || ! isset( $_GET['author'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check, no state change; only the keys are used.
+		$query = is_array( $_GET ) ? $_GET : array();
+		if ( ! UserEnumeration::should_block( is_user_logged_in(), is_author(), $query ) ) {
 			return;
 		}
 
@@ -202,6 +208,27 @@ final class Hardening {
 		}
 		status_header( 404 );
 		nocache_headers();
+	}
+
+	/**
+	 * Point author links at the home page for visitors, so bylines do not
+	 * print /author/username/ (which would also lead to a 404 now).
+	 *
+	 * @param string $link Author archive URL.
+	 * @return string
+	 */
+	public function filter_author_link( $link ) {
+		return UserEnumeration::author_link( $link, is_user_logged_in(), home_url( '/' ) );
+	}
+
+	/**
+	 * Remove the "comment-author-<username>" class from comments for visitors.
+	 *
+	 * @param mixed $classes Comment classes.
+	 * @return mixed
+	 */
+	public function filter_comment_class( $classes ) {
+		return UserEnumeration::comment_classes( $classes, is_user_logged_in() );
 	}
 
 	/**
