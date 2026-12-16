@@ -14,11 +14,11 @@ Every WordPress site I maintain ends up with the same handful of hardening snipp
 | --- | --- | --- |
 | Disable XML-RPC | On | `xmlrpc_enabled` → false, removes all XML-RPC methods (including `pingback.ping`), removes the `X-Pingback` header and the RSD link (`wlwmanifest` link removal is a no-op on WordPress 6.3+, where core already dropped it). |
 | Hide WordPress version | On | Removes the generator tag from `<head>` and all feeds (`the_generator`), and in script / style URLs replaces `ver=` values that equal the WordPress version with a site-specific hash. Plugin and theme versions are untouched. |
-| Block user enumeration | On | `?author=N` returns 404 for visitors who are not logged in (before WordPress redirects it to `/author/username/`), removes the users sitemap (`wp-sitemap-users-1.xml`) and strips author name / URL from oEmbed responses. |
+| Block user enumeration | On | For visitors who are not logged in: `?author=N` and `?author_name=x` return 404 (before WordPress redirects them to `/author/username/`), `/author/username/` archives return 404, author links point to the home page so bylines do not print usernames, `comment-author-username` classes are removed from comments, the users sitemap (`wp-sitemap-users-1.xml`) is removed and author name / URL are stripped from oEmbed responses. The REST API users routes are covered by the next measure. |
 | Restrict REST users endpoint | On | Removes `/wp/v2/users` and `/wp/v2/users/{id}` (via `rest_endpoints`) unless the visitor is logged in and has the `list_users` capability. `/wp/v2/users/me` and application-password routes keep working. |
 | Disable file editor | On | Defines `DISALLOW_FILE_EDIT` if it is not already defined, removes the Theme / Plugin File Editor menus and blocks `theme-editor.php` and `plugin-editor.php` with a 403. |
 | Generic login errors | On | Unknown username, unknown email and wrong password all produce the same message, on `wp-login.php` and any other form that uses `wp_authenticate()` (for example the WooCommerce My Account login). |
-| Security headers | On | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`. Each header is configurable. |
+| Security headers | On | On front-end pages (not the dashboard or login screen, see below): `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`. Each header is configurable. |
 | HSTS | Off | Optional `Strict-Transport-Security`, only sent over HTTPS, with configurable max-age, `includeSubDomains` and `preload`. |
 | Disable application passwords | Off | `wp_is_application_passwords_available` → false. |
 | Hide admin bar for non-editors | Off | Hides the front-end toolbar for users without `edit_others_posts`. |
@@ -140,7 +140,7 @@ add_filter( 'wphardening_headers', function ( $headers ) {
 } );
 ```
 
-WordPress hooks used: `xmlrpc_enabled`, `xmlrpc_methods`, `wp_headers`, `the_generator`, `style_loader_src`, `script_loader_src`, `template_redirect`, `wp_sitemaps_add_provider`, `oembed_response_data`, `rest_endpoints`, `admin_menu`, `network_admin_menu`, `load-theme-editor.php`, `load-plugin-editor.php`, `authenticate`, `login_errors`, `send_headers`, `wp_is_application_passwords_available`, `show_admin_bar`.
+WordPress hooks used: `xmlrpc_enabled`, `xmlrpc_methods`, `wp_headers`, `the_generator`, `style_loader_src`, `script_loader_src`, `template_redirect`, `author_link`, `comment_class`, `wp_sitemaps_add_provider`, `oembed_response_data`, `rest_endpoints`, `admin_menu`, `network_admin_menu`, `load-theme-editor.php`, `load-plugin-editor.php`, `authenticate`, `login_errors`, `send_headers`, `wp_is_application_passwords_available`, `show_admin_bar`.
 
 ## FAQ
 
@@ -163,7 +163,10 @@ add_filter( 'wphardening_rest_users_capability', function () {
 ```
 
 **Does "Block user enumeration" hide author archives?**
-No. It blocks the `?author=N` lookup that turns user IDs into usernames, the users sitemap and oEmbed author data. Pretty author archive URLs (`/author/name/`) still work because many themes link to them; if you do not want public author archives, disable them in your theme or SEO plugin.
+Yes, for visitors who are not logged in. `/author/name/` returns 404 just like `?author=N`, because a working archive confirms that the username exists. Author links in bylines point to the home page instead, so themes that link author names do not lead to a 404 or print the username. Logged-in users still see author archives. If you need public author archives, turn the measure off and keep **Restrict REST users endpoint** on.
+
+**Does it stop every way of finding usernames?**
+No. It covers the usual ones: `?author=N`, author archives and links, comment classes, the users sitemap, oEmbed, the REST users routes (separate toggle) and login error messages (separate toggle). A theme or plugin can still print a username somewhere else, for example as a display name when the display name is set to the username. Set each user's "Display name publicly as" to something other than the login name.
 
 **Do the generic login errors affect password reset?**
 No. Only login failures are made generic. The lost-password screen keeps WordPress's own messages.
@@ -184,13 +187,13 @@ Deleting the plugin removes the `wphardening_settings` option (on every site of 
 - All admin output is escaped (`esc_html`, `esc_attr`, `esc_url`).
 - No database queries beyond reading and writing its own option, no file writes, no external HTTP requests.
 
-Found a vulnerability? Please report it privately via [GitHub security advisories](https://github.com/asimcreative/wp-hardening/security/advisories/new) rather than a public issue.
+Found a vulnerability? Please report it privately, not in a public issue: email info@asimsaleem.dev or use [GitHub security advisories](https://github.com/asimcreative/wp-hardening/security/advisories/new). See [SECURITY.md](SECURITY.md).
 
 ## Development
 
 ```bash
 composer install
-composer test     # PHPUnit: header builder, settings sanitizer, asset version filter, REST route filter, uninstall
+composer test     # PHPUnit: header builder, settings sanitizer, asset version filter, REST route filter, user enumeration rules, uninstall
 composer phpcs    # WordPress coding standards + PHP 7.4 compatibility
 ```
 
@@ -203,6 +206,7 @@ src/Settings.php           Pure: defaults and sanitizer
 src/HeaderBuilder.php      Pure: security header builder
 src/AssetVersion.php       Pure: "ver" query argument rewriting
 src/RestUsers.php          Pure: REST route filtering
+src/UserEnumeration.php    Pure: user enumeration rules
 uninstall.php              Removes the option
 ```
 
