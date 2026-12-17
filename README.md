@@ -1,8 +1,14 @@
-# WP Hardening
+# WP Hardening: lightweight WordPress security hardening plugin with security headers
 
-A lightweight WordPress security-hardening plugin. Each measure is a toggle with a safe default, there is a status screen showing what is active, and it works as a regular plugin or as a must-use plugin.
+WP Hardening is a free, open-source WordPress security hardening plugin for site owners and agencies that disables XML-RPC, hides the WordPress version, blocks user enumeration, disables the file editor and adds security headers. Each measure is a toggle with a safe default, a status screen shows what is active, and it works as a regular plugin or as a must-use plugin. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+```bash
+cd wp-content/plugins && git clone https://github.com/asimcreative/wp-hardening.git
+```
 
 [![CI](https://github.com/asimcreative/wp-hardening/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/wp-hardening/actions/workflows/ci.yml) [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE) [![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)](https://www.php.net/) [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b.svg)](https://wordpress.org/)
+
+![The Settings, Hardening, Status tab in WordPress listing each hardening measure as Active or Inactive with the security headers that will be sent](docs/screenshot.png)
 
 Every WordPress site I maintain ends up with the same handful of hardening snippets in `functions.php`: turn off XML-RPC, hide the version, stop `?author=1` from leaking usernames, disable the file editor, add security headers. This plugin packages those snippets properly: one settings screen, each measure independent, nothing that phones home, and no firewall or scanner pretending to be more than it is.
 
@@ -142,13 +148,33 @@ WordPress hooks used: `xmlrpc_enabled`, `xmlrpc_methods`, `wp_headers`, `the_gen
 
 ## FAQ
 
-**Will disabling XML-RPC break anything?** Jetpack (and services that connect through it), older versions of the WordPress mobile apps and desktop blogging clients can rely on XML-RPC. Incoming pingbacks stop working, which is usually the point (trackbacks do not use XML-RPC and are not affected). The block editor, REST API and WooCommerce do not need XML-RPC. The status screen warns you if Jetpack is active.
+### Is WP Hardening free?
 
-**Why not just remove `?ver=` from all assets?** Version strings are how browsers know a file changed after an update. The plugin only touches `ver` values equal to the WordPress version, and replaces them with a hash that is unique to your site and changes when WordPress updates, so caching keeps working and the version stays hidden.
+Yes. It is free, open-source software licensed GPL-2.0-or-later.
 
-**Does hiding the version make my site secure?** No. It removes an easy fingerprint, nothing more. Keeping WordPress, themes and plugins updated matters far more. The same applies to every measure here: they reduce attack surface; they are not a firewall, malware scanner or login rate limiter.
+### Will disabling XML-RPC break anything?
 
-**The block editor's author dropdown is empty for editors.** The REST users restriction requires `list_users`, which only administrators have by default. If editors need to change post authors, lower the capability:
+Jetpack (and services that connect through it), older versions of the WordPress mobile apps and desktop blogging clients can rely on XML-RPC. Incoming pingbacks stop working, which is usually the point (trackbacks do not use XML-RPC and are not affected). The block editor, REST API and WooCommerce do not need XML-RPC. The status screen warns you if Jetpack is active.
+
+### Why not just remove `?ver=` from all assets?
+
+Version strings are how browsers know a file changed after an update. The plugin only touches `ver` values equal to the WordPress version, and replaces them with a hash that is unique to your site and changes when WordPress updates, so caching keeps working and the version stays hidden.
+
+### Is HSTS safe to enable?
+
+Only when HTTPS works on the whole site and will stay that way. Browsers remember the header for the whole max-age and refuse plain HTTP in the meantime, so start with a short max-age such as `300` seconds (see the HSTS warning above).
+
+### Does hiding the version make my site secure?
+
+No. It removes an easy fingerprint, nothing more. Keeping WordPress, themes and plugins updated matters far more. The same applies to every measure here: they reduce attack surface; they are not a firewall, malware scanner or login rate limiter.
+
+### What if wp-config.php sets DISALLOW_FILE_EDIT to false?
+
+A constant cannot be redefined, so the plugin removes the editor menus and blocks the editor screens instead, and the status screen shows the measure as **Partial**. Remove that line from `wp-config.php` for full protection.
+
+### Why is the block editor's author dropdown empty for editors?
+
+The REST users restriction requires `list_users`, which only administrators have by default. If editors need to change post authors, lower the capability:
 
 ```php
 add_filter( 'wphardening_rest_users_capability', function () {
@@ -156,17 +182,29 @@ add_filter( 'wphardening_rest_users_capability', function () {
 } );
 ```
 
-**Does "Block user enumeration" hide author archives?** Yes, for visitors who are not logged in. `/author/name/` returns 404 just like `?author=N`, because a working archive confirms that the username exists. Author links in bylines point to the home page instead, so themes that link author names do not lead to a 404 or print the username. Logged-in users still see author archives. If you need public author archives, turn the measure off and keep **Restrict REST users endpoint** on.
+### Does "Block user enumeration" hide author archives?
 
-**Does it stop every way of finding usernames?** No. It covers the usual ones: `?author=N`, author archives and links, comment classes, the users sitemap, oEmbed, the REST users routes (separate toggle) and login error messages (separate toggle). A theme or plugin can still print a username somewhere else, for example as a display name when the display name is set to the username. Set each user's "Display name publicly as" to something other than the login name.
+Yes, for visitors who are not logged in. `/author/name/` returns 404 just like `?author=N`, because a working archive confirms that the username exists. Author links in bylines point to the home page instead, so themes that link author names do not lead to a 404 or print the username. Logged-in users still see author archives. If you need public author archives, turn the measure off and keep **Restrict REST users endpoint** on.
 
-**Do the generic login errors affect password reset?** No. Only login failures are made generic. The lost-password screen keeps WordPress's own messages.
+### Does it stop every way of finding usernames?
 
-**Does the plugin slow down my site?** No. It registers a few hooks, makes no database writes on the front end, no external requests, and reads a single option.
+No. It covers the usual ones: `?author=N`, author archives and links, comment classes, the users sitemap, oEmbed, the REST users routes (separate toggle) and login error messages (separate toggle). A theme or plugin can still print a username somewhere else, for example as a display name when the display name is set to the username. Set each user's "Display name publicly as" to something other than the login name.
 
-**Does it send data anywhere?** No. No external requests, no tracking, no telemetry.
+### Do the generic login errors affect password reset?
 
-**What happens on uninstall?** Deleting the plugin removes the `wphardening_settings` option (on every site of a multisite network). Anything you added to `wp-config.php` is yours and is left alone.
+No. Only login failures are made generic. The lost-password screen keeps WordPress's own messages.
+
+### Does the plugin slow down my site?
+
+No. It registers a few hooks, makes no database writes on the front end, no external requests, and reads a single option.
+
+### Does it send data anywhere?
+
+No. No external requests, no tracking, no telemetry.
+
+### What happens on uninstall?
+
+Deleting the plugin removes the `wphardening_settings` option (on every site of a multisite network). Anything you added to `wp-config.php` is yours and is left alone.
 
 ## Security notes
 
