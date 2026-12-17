@@ -2,6 +2,7 @@
 
 A lightweight WordPress security-hardening plugin. Each measure is a toggle with a safe default, there is a status screen showing what is active, and it works as a regular plugin or as a must-use plugin.
 
+[![CI](https://github.com/asimcreative/wp-hardening/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/wp-hardening/actions/workflows/ci.yml)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 [![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)](https://www.php.net/)
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b.svg)](https://wordpress.org/)
