@@ -140,6 +140,25 @@ final class Hardening {
 		add_filter( 'the_generator', '__return_empty_string' );
 		add_filter( 'style_loader_src', array( $this, 'filter_asset_src' ), 9999 );
 		add_filter( 'script_loader_src', array( $this, 'filter_asset_src' ), 9999 );
+		// Script modules, WordPress 6.5+.
+		add_filter( 'script_module_loader_src', array( $this, 'filter_asset_src' ), 9999 );
+		add_action( 'login_init', array( $this, 'hide_version_on_login_page' ) );
+	}
+
+	/**
+	 * Hide the version in the load-styles.php and load-scripts.php URLs of
+	 * wp-login.php. WordPress prints these with the default asset version and
+	 * without a filter, so the default itself is replaced.
+	 *
+	 * @return void
+	 */
+	public function hide_version_on_login_page() {
+		$version = (string) get_bloginfo( 'version' );
+		foreach ( array( wp_styles(), wp_scripts() ) as $assets ) {
+			if ( $version === $assets->default_version ) {
+				$assets->default_version = $this->asset_version( $version );
+			}
+		}
 	}
 
 	/**
@@ -153,7 +172,17 @@ final class Hardening {
 		if ( ! is_string( $src ) || '' === $src ) {
 			return $src;
 		}
-		$version            = (string) get_bloginfo( 'version' );
+		$version = (string) get_bloginfo( 'version' );
+		return AssetVersion::filter_src( $src, $version, $this->asset_version( $version ) );
+	}
+
+	/**
+	 * Value shown instead of the WordPress version in asset URLs.
+	 *
+	 * @param string $version WordPress version.
+	 * @return string
+	 */
+	private function asset_version( $version ) {
 		static $replacement = null;
 		if ( null === $replacement ) {
 			$replacement = substr( wp_hash( 'wphardening-ver-' . $version ), 0, 10 );
@@ -165,8 +194,7 @@ final class Hardening {
 		 * @param string $replacement Replacement value.
 		 * @param string $version     WordPress version.
 		 */
-		$value = (string) apply_filters( 'wphardening_asset_version', $replacement, $version );
-		return AssetVersion::filter_src( $src, $version, $value );
+		return (string) apply_filters( 'wphardening_asset_version', $replacement, $version );
 	}
 
 	/*
