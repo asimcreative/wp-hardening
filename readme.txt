@@ -4,7 +4,7 @@ Tags: security, hardening, xml-rpc, security headers, user enumeration
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,11 @@ Deleting the plugin removes the `wphardening_settings` option (on every site of 
 
 == Changelog ==
 
+= 1.0.2 - 2026-12-21 =
+
+* Fixed: author feeds such as /author/username/feed/ still listed the author's posts for visitors and so confirmed usernames. They are now empty while "Block user enumeration" is on.
+* Fixed: the WordPress version was still readable on the login page and in script modules registered without a version.
+
 = 1.0.1 - 2026-12-16 =
 
 * Block user enumeration now also returns 404 for /author/username/ archives and ?author_name=x for visitors, points author links at the home page and removes comment-author-username classes.
@@ -117,6 +122,10 @@ Deleting the plugin removes the `wphardening_settings` option (on every site of 
 * Initial release: XML-RPC disabling, version hiding, user enumeration blocking, REST users restriction, file editor disabling, generic login errors, security headers with optional HSTS, optional application password and admin bar controls, status screen, must-use plugin support.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+
+Closes two leaks: usernames through author feeds, and the WordPress version on the login page.
 
 = 1.0.1 =
 

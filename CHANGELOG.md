@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [1.0.2] - 2026-12-21
 
 ### Fixed
 
@@ -41,5 +41,6 @@ All notable changes to this project are documented in this file. The format is b
 - Filters: `wphardening_settings`, `wphardening_headers`, `wphardening_rest_users_capability`, `wphardening_admin_bar_capability`, `wphardening_asset_version`.
 - PHPUnit tests for the header builder, settings sanitizer, asset version filter, REST route filter and uninstall cleanup.
 
+[1.0.2]: https://github.com/asimcreative/wp-hardening/releases/tag/v1.0.2
 [1.0.1]: https://github.com/asimcreative/wp-hardening/releases/tag/v1.0.1
 [1.0.0]: https://github.com/asimcreative/wp-hardening/releases/tag/v1.0.0

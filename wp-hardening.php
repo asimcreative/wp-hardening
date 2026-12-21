@@ -3,7 +3,7 @@
  * Plugin Name:       WP Hardening
  * Plugin URI:        https://github.com/asimcreative/wp-hardening
  * Description:       Lightweight, toggleable security hardening: disable XML-RPC, hide the WordPress version, block user enumeration, disable the file editor, generic login errors, security headers and more. Works as a regular plugin or a must-use plugin.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Muhammad Asim Saleem
@@ -23,7 +23,7 @@ if ( defined( 'WPHARDENING_VERSION' ) ) {
 	return;
 }
 
-define( 'WPHARDENING_VERSION', '1.0.1' );
+define( 'WPHARDENING_VERSION', '1.0.2' );
 define( 'WPHARDENING_FILE', __FILE__ );
 define( 'WPHARDENING_DIR', __DIR__ . '/' );
 
