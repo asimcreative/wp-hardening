@@ -18,7 +18,7 @@ WP Hardening packages the hardening snippets most sites end up adding by hand in
 
 * **Disable XML-RPC** (on): disables all XML-RPC methods including pingbacks, removes the X-Pingback header and the RSD link.
 * **Hide WordPress version** (on): removes the generator tag from the page head and feeds, and hides the version in core script/style URLs while keeping cache busting.
-* **Block user enumeration** (on): for visitors, `?author=N` and `/author/username/` archives return 404, author links point to the home page, comment-author-username classes and the users sitemap are removed, and oEmbed responses no longer include author details.
+* **Block user enumeration** (on): for visitors, `?author=N` and `/author/username/` archives return 404 and their feeds are empty, author links point to the home page, comment-author-username classes and the users sitemap are removed, and oEmbed responses no longer include author details.
 * **Restrict REST users endpoint** (on): `/wp/v2/users` is only available to logged-in users who can list users.
 * **Disable file editor** (on): defines `DISALLOW_FILE_EDIT` when not already defined, removes the editor menus and blocks the editor screens.
 * **Generic login errors** (on): the same message for unknown usernames, unknown emails and wrong passwords.

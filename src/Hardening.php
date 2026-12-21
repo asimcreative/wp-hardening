@@ -193,6 +193,10 @@ final class Hardening {
 	 * ?author_name=x requests (before WordPress redirects them to
 	 * /author/username/) and for /author/username/ archives themselves.
 	 *
+	 * WordPress still renders a feed after a 404, so the posts are removed as
+	 * well. Otherwise /author/username/feed/ would list the author's posts and
+	 * confirm the username.
+	 *
 	 * @return void
 	 */
 	public function block_author_query() {
@@ -205,6 +209,10 @@ final class Hardening {
 		global $wp_query;
 		if ( $wp_query instanceof \WP_Query ) {
 			$wp_query->set_404();
+			$wp_query->posts       = array();
+			$wp_query->post        = null;
+			$wp_query->post_count  = 0;
+			$wp_query->found_posts = 0;
 		}
 		status_header( 404 );
 		nocache_headers();
