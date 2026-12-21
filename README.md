@@ -17,7 +17,7 @@ Every WordPress site I maintain ends up with the same handful of hardening snipp
 | Measure | Default | What it does |
 | --- | --- | --- |
 | Disable XML-RPC | On | `xmlrpc_enabled` → false, removes all XML-RPC methods (including `pingback.ping`), removes the `X-Pingback` header and the RSD link (`wlwmanifest` link removal is a no-op on WordPress 6.3+, where core already dropped it). |
-| Hide WordPress version | On | Removes the generator tag from `<head>` and all feeds (`the_generator`), and in script / style URLs replaces `ver=` values that equal the WordPress version with a site-specific hash. Plugin and theme versions are untouched. |
+| Hide WordPress version | On | Removes the generator tag from `<head>` and all feeds (`the_generator`), and in script, style and script module URLs, including the combined ones on `wp-login.php`, replaces `ver=` values that equal the WordPress version with a site-specific hash. Plugin and theme versions are untouched. |
 | Block user enumeration | On | For visitors who are not logged in: `?author=N` and `?author_name=x` return 404 (before WordPress redirects them to `/author/username/`), `/author/username/` archives return 404 and their feeds are empty, author links point to the home page so bylines do not print usernames, `comment-author-username` classes are removed from comments, the users sitemap (`wp-sitemap-users-1.xml`) is removed and author name / URL are stripped from oEmbed responses. The REST API users routes are covered by the next measure. |
 | Restrict REST users endpoint | On | Removes `/wp/v2/users` and `/wp/v2/users/{id}` (via `rest_endpoints`) unless the visitor is logged in and has the `list_users` capability. `/wp/v2/users/me` and application-password routes keep working. |
 | Disable file editor | On | Defines `DISALLOW_FILE_EDIT` if it is not already defined, removes the Theme / Plugin File Editor menus and blocks `theme-editor.php` and `plugin-editor.php` with a 403. |
@@ -144,7 +144,7 @@ add_filter( 'wphardening_headers', function ( $headers ) {
 } );
 ```
 
-WordPress hooks used: `xmlrpc_enabled`, `xmlrpc_methods`, `wp_headers`, `the_generator`, `style_loader_src`, `script_loader_src`, `template_redirect`, `author_link`, `comment_class`, `wp_sitemaps_add_provider`, `oembed_response_data`, `rest_endpoints`, `admin_menu`, `network_admin_menu`, `load-theme-editor.php`, `load-plugin-editor.php`, `authenticate`, `login_errors`, `send_headers`, `wp_is_application_passwords_available`, `show_admin_bar`.
+WordPress hooks used: `xmlrpc_enabled`, `xmlrpc_methods`, `wp_headers`, `the_generator`, `style_loader_src`, `script_loader_src`, `script_module_loader_src`, `login_init`, `template_redirect`, `author_link`, `comment_class`, `wp_sitemaps_add_provider`, `oembed_response_data`, `rest_endpoints`, `admin_menu`, `network_admin_menu`, `load-theme-editor.php`, `load-plugin-editor.php`, `authenticate`, `login_errors`, `send_headers`, `wp_is_application_passwords_available`, `show_admin_bar`.
 
 ## FAQ
 

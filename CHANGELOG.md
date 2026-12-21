@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Fixed
 
 - "Block user enumeration" sent a 404 status for `/author/username/feed/` and `?author=N&feed=rss2`, but WordPress still printed the feed with the author's posts, so visitors could tell which usernames and IDs exist. These feeds are now empty, the same as for an unknown author.
+- "Hide WordPress version" left the version readable on `wp-login.php`, in the `load-styles.php?...&ver=` and `load-scripts.php?...&ver=` URLs, and in the URLs of script modules registered without a version. Both now carry the site-specific hash.
 
 ## [1.0.1] - 2026-12-16
 
