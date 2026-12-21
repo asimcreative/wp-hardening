@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- "Block user enumeration" sent a 404 status for `/author/username/feed/` and `?author=N&feed=rss2`, but WordPress still printed the feed with the author's posts, so visitors could tell which usernames and IDs exist. These feeds are now empty, the same as for an unknown author.
+
 ## [1.0.1] - 2026-12-16
 
 ### Fixed
